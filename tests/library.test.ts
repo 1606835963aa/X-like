@@ -51,7 +51,7 @@ test('两台设备共享资料，撤销设备后凭证失效，未授权请求�
   }finally{await s.close();rmSync(dir,{recursive:true,force:true});}
 });
 test('服务重启后任务标为中断，已经收录的资料仍可查找',async()=>{
-  const dir=mkdtempSync(resolve('tmp/restart-test-'));let s=new Store(join(dir,'library.sqlite'));const job=s.startJob(account,'bookmark','full');s.ingest([post('1001')],'42','bookmark',job);s.close();s=new Store(join(dir,'library.sqlite'));assert.equal(s.getJob(job).state,'interrupted');assert.equal(s.list({}).total,1);s.close();rmSync(dir,{recursive:true,force:true});
+  const dir=mkdtempSync(resolve('tmp/restart-test-'));let s=new Store(join(dir,'library.sqlite'));const job=s.startJob(account,'bookmark','full');s.ingest([post('1001')],'42','bookmark',job);s.close();s=new Store(join(dir,'library.sqlite'));assert.equal(s.getJob(job)?.state,'interrupted');assert.equal(s.list({}).total,1);s.close();rmSync(dir,{recursive:true,force:true});
 });
 test('中文 CSV 可以重新导入，文件导入资料和双来源在备份恢复后保持一致',()=>{
   const csv='推文编号,作者,用户名,发布时间,首次收录时间,正文,收藏,点赞,标签,文件夹,备注,已读,原文链接\n1001,微风,wind,2025-03-01,2025-03-02,"第一行,第二行",是,是,工具、NAS,研究,跨设备,是,https://x.com/wind/status/1001';

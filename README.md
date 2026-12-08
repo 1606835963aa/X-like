@@ -36,6 +36,8 @@
 - **按需保留视频。** 图片和未保存的视频由当前设备直接读取 X。电脑端可以手动将选定视频保存到资料库，供其他设备查看。
 - **带着资料继续使用。** 支持拾藏 JSON 备份、X 的 `like.js`、推文 JSON，以及包含推文编号或原文链接的 CSV 导入。
 
+手动保存的视频单独放在当前资料库的 `videos` 文件夹，使用包含作者、帖子编号的视频文件名，带 `.mp4` 或 `.webm` 后缀。资料库启动时会将原有已保存的视频整理到该目录，软件内可继续播放。
+
 ## 界面预览
 
 ### 浏览与查找
@@ -57,14 +59,14 @@
 
 ## 下载
 
-已发布版本：[**拾藏 0.1.2**](https://github.com/1606835963aa/X-like/releases/tag/v0.1.2)。
+已发布版本：[**拾藏 0.1.3**](https://github.com/1606835963aa/X-like/releases/tag/v0.1.3)。
 
 | 系统 | 下载 | 安装方式 |
 |---|---|---|
-| macOS 13+ · Apple Silicon（M 系列芯片） | [Mac 安装包 · ZIP](https://github.com/1606835963aa/X-like/releases/download/v0.1.2/Shizang-0.1.2-macOS-arm64.zip) | 解压后将「拾藏.app」拖入「应用程序」 |
-| Windows · x64（64 位） | [Windows 安装包 · EXE](https://github.com/1606835963aa/X-like/releases/download/v0.1.2/Shizang-0.1.2-Windows-x64.exe) | 运行安装包，按向导完成安装 |
+| macOS 13+ · Apple Silicon（M 系列芯片） | [Mac 安装包 · ZIP](https://github.com/1606835963aa/X-like/releases/download/v0.1.3/Shizang-0.1.3-macOS-arm64.zip) | 解压后将「拾藏.app」拖入「应用程序」 |
+| Windows · x64（64 位） | [Windows 安装包 · EXE](https://github.com/1606835963aa/X-like/releases/download/v0.1.3/Shizang-0.1.3-Windows-x64.exe) | 运行安装包，按向导完成安装 |
 
-安装包内置运行环境，无需安装 Node.js、Docker 或配置 NAS。同版本的[源码包](https://github.com/1606835963aa/X-like/releases/download/v0.1.2/Shizang-0.1.2-source.tar.gz)与安装包共用一份 [SHA-256 校验文件](https://github.com/1606835963aa/X-like/releases/download/v0.1.2/SHA256SUMS-0.1.2.txt)。
+安装包内置运行环境，无需安装 Node.js、Docker 或配置 NAS。同版本的[源码包](https://github.com/1606835963aa/X-like/releases/download/v0.1.3/Shizang-0.1.3-source.tar.gz)与安装包共用一份 [SHA-256 校验文件](https://github.com/1606835963aa/X-like/releases/download/v0.1.3/SHA256SUMS-0.1.3.txt)。
 
 首次打开、覆盖更新和保留资料的方法见 [安装与更新](docs/安装与更新.md)。软件“帮助”菜单也提供文档和反馈入口。
 

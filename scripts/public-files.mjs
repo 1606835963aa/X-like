@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 
 const directories = /^(?:src|scripts|tests|docs|design|public|resources|android|ios|\.github|\.githooks)\//;
 const files = /^(?:(?:README|CONTRIBUTING|SECURITY)(?:\.[\w-]+)?\.md|LICENSE|index\.html|package(?:-lock)?\.json|tsconfig\.json|vite\.config\.ts|capacitor\.config\.ts|Dockerfile|compose(?:\.offline)?\.yaml|\.dockerignore|\.gitignore|\.gitattributes|\.node-version|\.env\.example)$/;
+const publicNetworkRanges = new Set(['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);
 
 export function hasProjectHistory(root = process.cwd()) {
   try {
@@ -55,8 +56,8 @@ export function scanPublicText(name, text, { historical = false } = {}) {
     }
     if (!historical || !name.startsWith('tests/')) {
       const joined = [...line.matchAll(/\[(?:\s*['"]?\d{1,3}['"]?\s*,){3}\s*['"]?\d{1,3}['"]?\s*\]\s*\.join\(\s*['"]\.['"]\s*\)/g)].map(match => match[0].match(/\d+/g).join('.'));
-      const addresses = (line + ' ' + joined.join(' ')).match(/\b(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b/g) || [];
-      if (addresses.some(address => address !== '192.168.1.100')) issues.push({ file: name, line: index + 1, reason: '非示例内网地址' });
+      const addresses = (line + ' ' + joined.join(' ')).match(/\b(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b(?:\/\d+)?/g) || [];
+      if (addresses.some(address => address.split('/')[0] !== '192.168.1.100' && !publicNetworkRanges.has(address))) issues.push({ file: name, line: index + 1, reason: '非示例内网地址' });
     }
   }
   return issues;

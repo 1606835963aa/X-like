@@ -1,4 +1,4 @@
-import { app, session } from 'electron';
+import { app, net, session } from 'electron';
 import http from 'node:http';
 import assert from 'node:assert/strict';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -7,6 +7,7 @@ import { Collector } from '../src/desktop/collector';
 import { readXResponse } from '../src/desktop/sync-policy';
 import { startService } from '../src/server/service';
 import type { Source, SyncState } from '../src/shared/types';
+import { configureLibraryNetwork } from '../src/desktop/library-network';
 
 const work = process.env.SHIZANG_TEST_DIR!;
 assert.ok(work);
@@ -113,7 +114,7 @@ void app.whenReady().then(async () => {
       await session.defaultSession.protocol.handle('https',async request=>{assert.equal(new URL(request.url).hostname,'video.twimg.com');reads++;return new Response('native-video-stream',{headers:{'Content-Type':'video/mp4'}});});
       try{
         const collector=new Collector(()=>{});const result=await collector.cacheVideos(connection,['3030']);
-        assert.deepEqual(result,{saved:1,failed:0,total:1});assert.equal(reads,1);assert.equal(readdirSync(join(work,'library/media')).length,2);
+        assert.deepEqual(result,{saved:1,failed:0,total:1});assert.equal(reads,1);assert.equal(readdirSync(join(work,'library/videos')).filter(name=>name.endsWith('.mp4')).length,1);
         console.log('PASS 原生网络手动保存：只下载所选视频，流式上传成功，不保存图片');
       }finally{session.defaultSession.protocol.unhandle('https');}
     }
@@ -125,6 +126,43 @@ void app.whenReady().then(async () => {
       assert.ok(log.includes('EHOSTUNREACH')&&log.includes('检查资料库连接')&&log.includes('"status":200'));
       console.log('PASS 连接诊断：真实采集器日志保留阶段和状态，不记录资料库地址或设备凭证');
     }
-    console.log('11 项采集器场景检查通过；仅使用模拟 X 响应和本机测试资料库。');
+    {
+      const requests:string[]=[],states:SyncState[]=[];
+      const proxy=http.createServer((request,response)=>{
+        const url=new URL(request.url!);requests.push(url.hostname+url.pathname);
+        if(url.hostname!=='nas.invalid'){response.writeHead(502);response.end();return;}
+        const forwarded=http.request({host:'127.0.0.1',port:service.port,path:url.pathname+url.search,method:request.method,headers:request.headers},upstream=>{response.writeHead(upstream.statusCode!,upstream.headers);upstream.pipe(response);});
+        forwarded.on('error',()=>{response.writeHead(502);response.end();});request.pipe(forwarded);
+      });
+      await new Promise<void>(resolve=>proxy.listen(0,'127.0.0.1',resolve));
+      const port=(proxy.address() as import('node:net').AddressInfo).port;
+      let dispose:(()=>Promise<void>)|undefined;
+      try{
+        await session.defaultSession.setProxy({mode:'fixed_servers',proxyRules:`127.0.0.1:${port}`,proxyBypassRules:'<-loopback>'});
+        const blocked=await net.fetch(connection.url+'/api/health');assert.equal(blocked.status,502);await blocked.text();
+        requests.length=0;
+        dispose=await configureLibraryNetwork();
+        const health=await net.fetch(connection.url+'/api/health');assert.equal(health.status,200);assert.equal((await health.json()).ok,true);
+        assert.deepEqual(requests,[]);
+        const account={id:'304',handle:'test',name:'测试'},collector=new Collector(state=>states.push(state));
+        collector.status=async()=>{collector.account=account;return{connected:true,account};};
+        (collector as any).first=async()=>({template:{},json:page('3040')});
+        await collector.sync({connection,sources:['bookmark'],mode:'recent'});
+        assert.equal(states.at(-1)!.state,'complete');assert.ok(service.store.getPost('3040'));assert.deepEqual(requests,[]);
+        service.store.ingest([{id:'3041',author:'test',authorName:'测试',text:'直连视频测试',publishedAt:null,url:'https://x.com/test/status/3041',media:[{type:'video',url:'https://video.twimg.com/direct-video.mp4',thumbnail:''}]}],account.id,'bookmark');
+        const bytes=Buffer.from('direct-video-stream'),headers={Authorization:'Bearer '+connection.token};
+        const stream=new ReadableStream<Uint8Array>({start(controller){controller.enqueue(bytes.subarray(0,7));controller.enqueue(bytes.subarray(7));controller.close();}});
+        const upload=await net.fetch(connection.url+'/api/media-cache/3041/0/file',{method:'POST',headers:{...headers,'Content-Type':'video/mp4'},body:stream,duplex:'half'} as RequestInit);
+        assert.equal(upload.status,200);await upload.json();
+        const video=await(await net.fetch(connection.url+'/api/posts/3041',{headers})).json();
+        const range=await net.fetch(connection.url+video.media[0].filePath,{headers:{Range:'bytes=0-5'}});
+        assert.equal(range.status,206);assert.equal(range.headers.get('Content-Range'),`bytes 0-5/${bytes.length}`);assert.equal(await range.text(),'direct');assert.deepEqual(requests,[]);
+        const remote=await net.fetch('http://nas.invalid:5368/api/stats',{headers:{Authorization:'Bearer '+connection.token}});
+        assert.equal(remote.status,200);await remote.json();assert.deepEqual(requests,['nas.invalid/api/stats']);
+        assert.notEqual(await session.defaultSession.resolveProxy('https://x.com'),'DIRECT');
+        console.log('PASS 局域网直连：代理阻断内网时，查询、同步、视频流式上传和分段播放仍成功，公网资料库和 X 保留代理通道');
+      }finally{await dispose?.();await session.defaultSession.setProxy({mode:'system'});await new Promise<void>(resolve=>proxy.close(()=>resolve()));}
+    }
+    console.log('12 项采集器场景检查通过；仅使用模拟 X 响应和本机测试资料库。');
   } finally { await service.close(); }
 }).catch(error => { console.error(error); exitCode = 1; }).finally(() => app.exit(exitCode));

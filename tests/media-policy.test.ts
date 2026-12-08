@@ -53,6 +53,10 @@ test('手动保存由电脑获取选定视频并上传资料库，图片和其�
     const result=await(await originalFetch(base+'/api/posts/1001',{headers})).json();assert.equal(result.media[1].cachedOriginal,true);assert.equal(result.media[0].cachedOriginal,false);
     const range=await originalFetch(base+result.media[1].filePath,{headers:{Range:'bytes=5-9'}});assert.equal(range.status,206);assert.equal(await range.text(),'video');
     assert.deepEqual(await saveVideos(connection,options),{saved:0,failed:0,total:0});assert.deepEqual(requests,[video]);
-    assert.equal(readdirSync(join(dir,'media')).length,2);
+    const videos=readdirSync(join(dir,'videos'));
+    assert.equal(videos.length,1);assert.match(videos[0],/^wind_1001_2_[a-f0-9]{12}\.mp4$/);
+    assert.deepEqual(readFileSync(join(dir,'videos',videos[0])),bytes);
+    assert.deepEqual(readdirSync(join(dir,'media')),['.video-index']);
+    assert.equal(readdirSync(join(dir,'media','.video-index')).length,1);
   }finally{globalThis.fetch=originalFetch;await service.close();rmSync(dir,{recursive:true,force:true});}
 });

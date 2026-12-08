@@ -36,6 +36,8 @@ The current development and release scope is Mac and Windows. Android and iOS so
 - **Save videos when you choose.** Images and unsaved videos load directly from X on the viewing device. The desktop app can explicitly save selected videos to the current library.
 - **Bring existing data.** Import Shizang JSON backups, X `like.js` files, tweet JSON and CSV files containing post IDs or original links.
 
+Manually saved videos live in the library's separate `videos` folder, with author and post identifiers in their `.mp4` or `.webm` filenames. The library moves existing saved videos there on startup, while playback in the app continues to work.
+
 ## Screenshots
 
 ### Browse and search
@@ -57,14 +59,14 @@ Screenshots use a separate demonstration library. The application interface is c
 
 ## Downloads
 
-Published version: [**Shizang 0.1.2**](https://github.com/1606835963aa/X-like/releases/tag/v0.1.2).
+Published version: [**Shizang 0.1.3**](https://github.com/1606835963aa/X-like/releases/tag/v0.1.3).
 
 | System | Download | Install |
 |---|---|---|
-| macOS 13+ · Apple Silicon (M-series chips) | [Mac package · ZIP](https://github.com/1606835963aa/X-like/releases/download/v0.1.2/Shizang-0.1.2-macOS-arm64.zip) | Extract the ZIP and move 拾藏.app to Applications |
-| Windows · x64 (64-bit) | [Windows installer · EXE](https://github.com/1606835963aa/X-like/releases/download/v0.1.2/Shizang-0.1.2-Windows-x64.exe) | Run the installer and follow the setup wizard |
+| macOS 13+ · Apple Silicon (M-series chips) | [Mac package · ZIP](https://github.com/1606835963aa/X-like/releases/download/v0.1.3/Shizang-0.1.3-macOS-arm64.zip) | Extract the ZIP and move 拾藏.app to Applications |
+| Windows · x64 (64-bit) | [Windows installer · EXE](https://github.com/1606835963aa/X-like/releases/download/v0.1.3/Shizang-0.1.3-Windows-x64.exe) | Run the installer and follow the setup wizard |
 
-Both installers include their runtime. No Node.js, Docker or NAS setup is required. The matching [source archive](https://github.com/1606835963aa/X-like/releases/download/v0.1.2/Shizang-0.1.2-source.tar.gz) and installers share one [SHA-256 checksum file](https://github.com/1606835963aa/X-like/releases/download/v0.1.2/SHA256SUMS-0.1.2.txt).
+Both installers include their runtime. No Node.js, Docker or NAS setup is required. The matching [source archive](https://github.com/1606835963aa/X-like/releases/download/v0.1.3/Shizang-0.1.3-source.tar.gz) and installers share one [SHA-256 checksum file](https://github.com/1606835963aa/X-like/releases/download/v0.1.3/SHA256SUMS-0.1.3.txt).
 
 See [installation and updates](docs/install-and-update.en.md) for first launch, replacement updates and backups. The application's Help menu (帮助) also provides documentation and feedback links.
 

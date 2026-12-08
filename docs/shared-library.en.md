@@ -64,6 +64,12 @@ Use the bundle's `.env.example`, which contains the image version. Set the data 
 
 Check `http://<service-address>:5368/api/health`; a response containing `ok: true` means the service is running. The pairing code is stored in `data/pairing-key`.
 
+## Saved videos
+
+Manually saved videos are stored in the data directory's separate `videos` folder, or `data/videos` with the standalone service's default configuration. It contains only `.mp4` and `.webm` files named with author, post and media identifiers. Internal records stay in `media/.video-index`.
+
+On startup, the library moves previously saved videos into this folder while preserving image caches and in-app playback. Conflicting files remain in their original location and can still be played. For a local desktop library, choose Library → Open local data directory, then open `videos`. A remote library stores these files on its server.
+
 ## Updates and backups
 
 For a server-program update, stop the service, replace `dist`, then start it using the same data directory. Static interface updates load after a refresh or reopening the app.

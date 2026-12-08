@@ -36,9 +36,15 @@ test('发布检查识别凭证和个人部署信息，保留公开示例与模�
   assert.ok(scanPublicText('tests/example.test.ts','http://'+address).length);
   assert.ok(scanPublicText('tests/example.test.ts',JSON.stringify(address.split('.'))+'.join(".")').length);
   assert.equal(scanPublicText('README.md','http://192.168.1.100:5368').length,0);
+  assert.equal(scanPublicText('README.md','http://192.168.1.100/123').length,0);
   assert.ok(scanPublicText('src/config.ts','token='+('ghp_'+'a'.repeat(40))).length);
   assert.ok(scanPublicText('src/library.sqlite','').length);
   assert.equal(scanPublicText('tests/example.test.ts','http://192.168.1.100:5368').length,0);
+  for(const range of ['10.0.0.0/8','172.16.0.0/12','192.168.0.0/16']){
+    assert.equal(scanPublicText('src/network-policy.ts',range).length,0);
+    assert.ok(scanPublicText('src/config.ts',range.replace(/0\//,'1/')).length);
+    assert.ok(scanPublicText('src/config.ts',range.split('/')[0]).length);
+  }
   assert.ok(scanPublicText('private/device.json','{}').length);
   assert.ok(scanPublicText('.env.local','').length);
 });

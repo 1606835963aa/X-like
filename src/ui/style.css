@@ -22,6 +22,8 @@ select { cursor: pointer; }
 .button:hover:not(:disabled) { background: var(--color-soft-surface); }
 .button.primary { background: var(--color-action); border-color: transparent; color: var(--color-on-action); box-shadow: none; }
 .button.primary:hover:not(:disabled) { background: var(--color-action-hover); }
+.button.danger { color: var(--color-danger); border-color: var(--color-danger-soft); }
+.button.danger:hover:not(:disabled) { background: var(--color-danger-soft); }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--radius-pill); color: var(--color-muted); flex-shrink: 0; }
 .icon-button:hover, .icon-button.active { background: var(--color-selection); color: var(--color-accent-text); }
 .text-button { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; color: var(--color-muted); font-size: 12px; white-space: nowrap; }
@@ -224,6 +226,7 @@ button.post-tag:hover { background: var(--color-soft-surface); }
 .form-stack { padding: 24px 32px 32px; display: flex; flex-direction: column; gap: 24px; }
 .form-stack input, .form-stack select, .form-stack textarea { width: 100%; font-weight: 400; }
 .form-stack>.button { align-self: flex-end; min-width: 96px; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 12px; }
 .form-error { color: var(--color-danger); font-size: 12px; line-height: 1.75; }
 .help-text { color: var(--color-subtle); font-size: 12px; line-height: 1.75; }
 .source-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -281,6 +284,7 @@ button.post-tag:hover { background: var(--color-soft-surface); }
 .setting-row select { font-size: 12px; min-height: 36px; flex-shrink: 0; }
 .settings-card>.text-button { margin-top: 16px; }
 .device-check { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--color-subtle); white-space: nowrap; }
+.setting-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .app-version { text-align: center; color: var(--color-subtle); font-size: 12px; padding: 8px 0; }
 .mobile-tabs, .mobile-only { display: none; }
 @media (max-width: 1120px) and (min-width: 760px) {
